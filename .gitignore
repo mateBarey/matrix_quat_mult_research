@@ -1,0 +1,7 @@
+*.safetensors
+*.safetensors.*
+model.safetensors*
+*.parquet
+outputs/
+keys.txt
+.env

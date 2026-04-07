@@ -1,0 +1,21 @@
+model:
+  safetensors_path: "model.safetensors-00001-of-00001.safetensors"
+  tokenizer_dir: "."
+  hidden_dim: 1024
+  intermediate_dim: 3584
+  vocab_size: 248320
+
+inputs:
+  groups:
+    - label: "x1"
+      file: "data/x1_strings.txt"
+    - label: "x2"
+      file: "data/x2_strings.txt"
+
+output:
+  dir: "outputs/research_run"
+  save_real: true
+  save_quat: true
+  save_text: true
+  run_standard_baseline: true
+  run_conjugates: true

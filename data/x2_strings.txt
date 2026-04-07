@@ -1,0 +1,100 @@
+What is the capital of France
+How does photosynthesis work
+Explain the theory of relativity
+What causes rainbows to appear
+How do computers process information
+What is the history of pizza
+Explain how airplanes generate lift
+What are black holes made of
+How does the internet work
+What causes earthquakes to happen
+Explain the water cycle process
+How do vaccines protect us
+What is quantum physics about
+How do plants grow from seeds
+What causes the four seasons
+Explain the theory of evolution
+How does human memory work
+What were dinosaurs like
+How do magnets attract metal
+What is climate change
+How to write a for loop in Python
+Explain object-oriented programming concepts
+How to sort a list in JavaScript
+What is recursion in programming
+How to connect to a database
+Explain REST API architecture
+How to debug code effectively
+What are common design patterns
+How to write unit tests
+Explain git version control basics
+How to optimize SQL queries
+What is machine learning
+How to build a simple website
+Explain containerization with Docker
+How to use async await syntax
+What are fundamental data structures
+How to implement search algorithms
+Explain microservices architecture benefits
+How to secure a web application
+What is continuous integration
+Write a poem about springtime
+Help me write a short story
+Create a birthday message for mom
+Write a product description for headphones
+Help with my resume summary
+Create a wedding speech opening
+Write a thank you note
+Help with a cover letter
+Create a fictional character biography
+Write a travel blog post introduction
+Help with song lyrics about love
+Create a marketing slogan for coffee
+Write a book review template
+Help with a presentation introduction
+Create a restaurant menu description
+Write a news article headline
+Help with dialogue writing tips
+Create a company mission statement
+Write a newsletter introduction
+Help with creative fiction ideas
+What is a good recipe for pasta
+How to organize my closet efficiently
+Tips for getting better sleep
+How to start exercising regularly
+Best indoor plants for beginners
+How to save money effectively
+Tips for better time management
+How to learn a new language
+Best books to read this year
+How to plan a vacation trip
+Tips for healthy eating habits
+How to reduce daily stress
+Best podcasts to listen to
+How to clean my house efficiently
+Tips for working from home
+How to make friends as an adult
+Best movies to watch tonight
+How to stay motivated daily
+Tips for public speaking confidence
+How to be more productive
+Solve this equation 2x plus 5 equals 15
+Explain the Pythagorean theorem
+What is the speed of light
+How to calculate percentages easily
+Explain chemical bonding basics
+What is DNA made of
+How to find prime numbers
+Explain Newton's laws of motion
+What is statistical significance
+How to calculate compound interest
+Explain the periodic table organization
+What is calculus used for
+How do batteries store energy
+Explain the scientific method steps
+What is the Fibonacci sequence
+How to convert between units
+Explain basic probability concepts
+What is the Big Bang theory
+How to solve quadratic equations
+Explain organic chemistry fundamentals

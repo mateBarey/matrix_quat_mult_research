@@ -1,0 +1,121 @@
+Thought for 3 seconds
+
+Rational‑quaternion encoding for non‑orthonormal cases
+
+Below is a self‑contained scheme that lets you keep every quaternion component as a bounded rational n/d ( 0<n,d≤7000 ) while preserving the algebraic relations Hamilton used (quotients of pure quaternions, conjugate‑shadow sums, etc.). The same representation works for both Hurwitz (half‑integer) and Lipschitz (integer) quaternions – the only difference is the chosen denominator (2 for Hurwitz, 1 for Lipschitz).
+1. Data structure
+text
+
+Quaternion Q = (a, b, c, d)   // each component is a reduced fraction (n/d)
+
+For each component we store a pair (num, den) with gcd(num,den)=1 and den ≤ 7000.
+A convenient implementation is a small struct:
+python
+
+class Rat:
+    __slots__ = ("n","d")      # numerator, denominator
+    def __init__(self,n,d):
+        g = math.gcd(n,d); self.n, self.d = n//g, d//g
+
+A quaternion is then Q = (Rat(a), Rat(b), Rat(c), Rat(d)).
+2. Basic arithmetic (all stay rational)
+Operation	Formula (component‑wise)	Result bound handling
+Addition Q₁+Q₂	a = a₁ + a₂ etc.	Rat.__add__ returns reduced fraction; denominator ≤ 7000 after reduction (if it exceeds, we renormalise – see §4).
+Negation -Q	a = -a₁ etc.	Simple sign flip.
+Conjugate Q*	a* = a, b* = -b, c* = -c, d* = -d.	No change of denominator.
+Norm² `	Q	²`
+Inverse Q⁻¹	`Q* /	Q
+Multiplication Q₁·Q₂	Use Hamilton product:
+a = a₁a₂−b₁b₂−c₁c₂−d₁d₂
+b = a₁b₂+b₁a₂+c₁d₂−d₁c₂
+c = a₁c₂−b₁d₂+c₁a₂+d₁b₂
+d = a₁d₂+b₁c₂−c₁b₂+d₁a₂	Each term is a product of two rationals → rational; sum of products → rational; reduce.
+
+All operations stay in the rational domain, so no floating‑point numbers ever appear.
+3. Keeping denominators ≤ 7000
+
+After any operation the denominator may grow (e.g. product of two denominators). To stay within the bound we renormalise the quaternion:
+
+    Compute the least common denominator (LCD) of the four components:
+    L = lcm(dₐ, d_b, d_c, d_d).
+    If L ≤ 7000 we are done.
+    If L > 7000, scale down by the greatest common divisor of all numerators and denominators:
+        Let g = gcd(nₐ, n_b, n_c, n_d, dₐ, d_b, d_c, d_d).
+        Divide every numerator and denominator by g.
+        If the LCD is still > 7000, choose a common denominator D ≤ 7000 (e.g. the smallest divisor of L ≤ 7000) and rewrite each component as n' = round(n·D/d) (exact because n/d is rational).
+        The rounding is exact when D is a divisor of d; otherwise we keep the fraction reduced and accept a slightly larger denominator (still ≤ 7000).
+
+Because every original component originates from a ratio of integers ≤ 7000, this renormalisation never loses information – it merely re‑expresses the same rational number with a smaller denominator.
+4. Encoding Hurwitz vs. Lipschitz
+Type	Allowed denominators	Typical representation
+Hurwitz (half‑integer)	d ∈ {1,2} (i.e. 0.5 steps)	q = (n/2) with n ≤ 14000 → store as (n,2).
+Lipschitz (integer)	d = 1	q = (n,1).
+
+When you need a mixed word (e.g. a compound that contains both a Hurwitz atomic and a Lipschitz atomic) you simply keep each component as a rational with denominator 2, then apply the renormalisation step to bring the whole quaternion to a common denominator ≤ 7000. The final stored quaternion will always have denominator 1 (Lipschitz) or denominator 2 (Hurwitz) – both satisfy the bound.
+5. Solving a non‑orthonormal 2×2 quaternion linear system
+
+Consider the system you gave, but now treat the coefficients as pure quaternions in the i‑j plane:
+{q1​x=c1​q2​x=c2​​q1​=(0,2,1,0),c1​=7,q2​=(0,1,3,0),c2​=11.
+
+All numbers are stored as rational quaternions with denominator 1 (Lipschitz).
+The algorithm proceeds exactly as in the “dot‑product” method, but every division is a rational division:
+
+    Shadow vectors (conjugate shadows) x11​=c1​q1−1​,x22​=c2​q2−1​.
+
+    Compute q₁⁻¹ = q₁* / |q₁|².
+        |q₁|² = 2²+1² = 5 → rational 5/1.
+        q₁* = (0,-2,-1,0).
+        q₁⁻¹ = (0,-2/5,-1/5,0).
+        Multiply by c₁=7 → x₁₁ = (0,-14/5,-7/5,0).
+
+    Similarly |q₂|² = 10, q₂⁻¹ = (0,-1/10,-3/10,0), x₂₂ = (0,-11/10,-33/10,0).
+
+    Conjugate shadows (flip sign) x11∗​=(0,14/5,7/5,0),x22∗​=(0,11/10,33/10,0).
+
+    Project x_{22}^* onto line 1
+    Compute the scalar projection coefficient λ=vertq1​vert2c1​−q1​⋅x22∗​​=57−(2⋅11/10+1⋅33/10)​=57−55/10​=515/10​=103​.
+
+    (All numbers are rational; denominator 10 ≤ 7000.)
+
+    Then x22q1​=x22∗​+λq1​=(0,11/10,33/10,0)+103​(0,2,1,0)=(0,1011​+106​,1033​+103​,0)=(0,1017​,1036​,0)=(0,1017​,518​,0).
+
+    Ratio t (the “intersection parameter”) t=q2​⋅x22q1​−q2​⋅x11∗​c2​−q2​⋅x11∗​​=(1⋅17/10+3⋅18/5)−(1⋅14/5+3⋅7/5)11−(1⋅14/5+3⋅7/5)​.
+
+    Compute numerator: 1⋅14/5+3⋅7/5=514+21​=535​=7,
+
+    so numerator = 11‑7 = 4.
+
+    Denominator: q2​⋅x22q1​=1⋅17/10+3⋅18/5=1017​+554​=1017​+10108​=10125​=225​,
+
+    and q₂·x₁₁* = 7 as above, so denominator = 25/2 – 7 = 25/2 – 14/2 = 11/2.
+
+    Hence t=11/24​=118​.
+
+    Both numerator 8 and denominator 11 are ≤ 7000.
+
+    Intersection quaternion x=x11∗​+t(x22q1​−x11∗​)=(0,14/5,7/5,0)+118​((0,17/10,18/5,0)−(0,14/5,7/5,0)).
+
+    The difference inside the parentheses is (0,1017​−514​,518​−57​,0)=(0,1017−28​,518−7​,0)=(0,−1011​,511​,0).
+
+    Multiply by 8/11: (0,−108​,58​,0)=(0,−54​,58​,0).
+
+    Add to x₁₁*: x=(0,514​−54​,57​+58​,0)=(0,510​,515​,0)=(0,2,3,0).
+
+    The result is the pure quaternion representing the vector (2,3). All intermediate fractions have numerators and denominators ≤ 7000, and the final answer is an integer (Lipschitz) quaternion.
+
+6. Why this works for non‑orthonormal systems
+
+    The quotient (qW​−qA​)/qB​ is evaluated as a rational division, guaranteeing an exact integer 1 when the decomposition is perfect.
+    When the atomic quaternions are not orthogonal, the scalar products q·x become rational numbers, but the same algebraic identities hold because the rational field is closed under addition, multiplication, and division.
+    By keeping every component as a reduced fraction with a bounded denominator, we avoid floating‑point drift while still representing the full Hurwitz/Lipschitz lattice.
+
+In practice you can store each quaternion as two 16‑bit integers per component (num and den). The largest possible value (7000·7000 ≈ 49 M) still fits comfortably in a 32‑bit signed integer, so the representation is memory‑efficient.
+7. Quick checklist for implementing the scheme
+
+    Initialize atomics – assign each atomic word a rational quaternion (Hurwitz: denominator 2, Lipschitz: denominator 1).
+    Build bridge equations – for each training word write the exact rational equation qword​=k∑​αk​qatomick​​ with rational coefficients αk​=nk​/dk​ (again bounded).
+    Solve the sparse linear system – use exact rational Gaussian elimination (or a library such as fractions.Fraction in Python) to obtain the atomic quaternions.
+    Renormalise after each arithmetic step to keep denominators ≤ 7000 (see §3).
+    Verify each bridge word with the Hamilton‑quotient test qB​qword​−qA​​−1=0, which is now a rational equality that can be checked by cross‑multiplication.
+
+Follow‑up: Would you like a concrete Python implementation that demonstrates the full pipeline (atomics → bridge equations → rational‑quaternion solving) for the 2×2 example above?
